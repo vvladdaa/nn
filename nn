@@ -1,0 +1,101 @@
+#include <iostream>
+using namespace std;
+
+class Time {
+int hours, minutes, seconds;
+
+int toSeconds() const {
+    return hours * 3600 + minutes * 60 + seconds;
+}
+
+public:
+//1
+Time() : hours(0), minutes(0), seconds(0) {}
+
+Time(int h, int m, int s) : hours(h), minutes(m), seconds(s) {}
+
+explicit Time(int s) {
+    hours = s / 3600;
+    minutes = s / 60 % 60;
+    seconds = s % 60;
+}
+
+//2
+void print() const {
+    cout << setfill('0') << setw(2) << hours << ":"
+         << setw(2) << minutes << ":"
+         << setw(2) << seconds << endl;
+}
+
+//3
+Time& operator++() {
+    int total = toSeconds() + 1;
+    hours = total / 3600;
+    minutes = total / 60 % 60;
+    seconds = total % 60;
+    return *this;
+}
+
+Time operator++(int) {
+    Time temp = *this;
+    ++(*this);
+    return temp;
+}
+
+//4
+Time operator+(const Time& other) const {
+    return Time(toSeconds() + other.toSeconds());
+}
+
+Time operator-(const Time& other) const {
+    int diff = toSeconds() - other.toSeconds();
+    if (diff < 0) diff = 0;
+    return Time(diff);
+}
+
+Time operator*(const Time& other) const {
+    return Time(toSeconds() * other.toSeconds());
+}
+
+Time operator/(const Time& other) const {
+    int divisor = other.toSeconds();
+    if (divisor == 0) return Time(0);
+    return Time(toSeconds() / divisor);
+}
+
+//5
+bool operator>(const Time& other) const { return toSeconds() > other.toSeconds(); }
+bool operator<(const Time& other) const { return toSeconds() < other.toSeconds(); }
+bool operator>=(const Time& other) const { return toSeconds() >= other.toSeconds(); }
+bool operator<=(const Time& other) const { return toSeconds() <= other.toSeconds(); }
+
+//6
+bool operator==(const Time& other) const { return toSeconds() == other.toSeconds(); }
+bool operator!=(const Time& other) const { return toSeconds() != other.toSeconds(); }
+
+};
+
+int main() {
+Time t1;
+Time t2(1, 30, 0);
+Time t3(5555);
+
+
+cout << "t1: "; t1.print();
+cout << "t2: "; t2.print();
+cout << "t3: "; t3.print();
+
+cout << "\nt2++: ";
+Time t4(11, 59, 59);
+++t4;
+t4.print();
+
+cout << "\nt2 + t3: "; (t2 + t3).print();
+cout << "t2 - t3: "; (t2 - t3).print();
+
+cout << "\nt2 > t3: " << (t2 > t3) << endl;
+cout << "t2 < t3: " << (t2 < t3) << endl;
+cout << "t2 == t3: " << (t2 == t3) << endl;
+cout << "t2 != t3: " << (t2 != t3) << endl;
+
+}
